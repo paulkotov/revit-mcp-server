@@ -163,6 +163,7 @@ export const connectionManager = new RevitConnectionManager();
 export async function withRevitConnection<T = unknown>(
   method: string,
   params?: unknown,
+  timeoutMs?: number,
 ): Promise<T> {
-  return connectionManager.send<T>(method, params);
+  return connectionManager.send<T>(method, params, timeoutMs);
 }
