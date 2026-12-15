@@ -1,9 +1,7 @@
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { withRevitConnection } from "../../utils/ConnectionManager.js";
+import { EXPORTS_DIR, toCsv, writeCsv, type SavedCsv } from "../../utils/csvExport.js";
 
 interface ModelMaterial {
   category?: string;
@@ -43,7 +41,7 @@ export function registerGetModelMaterialsTool(server: McpServer) {
         "An open document is required.",
         "Optional parameter byCategory defaults to false.",
         "Set byCategory to true only when the user explicitly asks to split the takeoff by Revit category as well as by level.",
-        "That includes requests such as \"по категориям\", \"по семействам\", walls, floors, roofs, doors, and similar category names.",
+        'That includes requests such as "по категориям", "по семействам", walls, floors, roofs, doors, and similar category names.',
         "A request for materials, quantities, or levels alone is not such a request. Omit byCategory or pass false. Do not infer it.",
         "The tool sums materials of placed model elements and groups them by level.",
         "With byCategory true, each level is also split by the element category, such as Стены or Перекрытия.",
@@ -55,7 +53,7 @@ export function registerGetModelMaterialsTool(server: McpServer) {
         "In the same reply, tell the user they can download the CSV and include the file path from the tool result.",
         "Do not add rows that are not in the CSV, and do not convert the units.",
         "When byCategory is false, columns are: projectName, projectPath, level, elevationM, material, materialClass, volumeM3, areaM2, lengthM. There is no category column. Do not add one.",
-        "When byCategory is true, the same columns include category between elevationM and material. Elements without a category are \"(no category)\".",
+        'When byCategory is true, the same columns include category between elevationM and material. Elements without a category are "(no category)".',
         "elevationM and lengthM are meters, volumeM3 is cubic meters, areaM2 is square meters.",
         "lengthM is meaningful for rebar. Rows are ordered by level elevation, then by level name, then by category when present, then by material name.",
       ].join(" "),
@@ -147,51 +145,13 @@ export function toModelMaterialsCsv(materials: ModelMaterials): string {
     }
   }
 
-  return rows.map((row) => row.map(csvCell).join(",")).join("\n");
+  return toCsv(rows);
 }
-
-function csvCell(value: string): string {
-  if (/[",\n\r]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}
-
-const EXPORTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../exports");
 
 export function writeModelMaterialsCsv(
   materials: ModelMaterials,
   directory = EXPORTS_DIR,
-): { csv: string; filePath: string; fileName: string; fileUri: string } {
-  const csv = toModelMaterialsCsv(materials);
+): SavedCsv {
   const suffix = materials.byCategory === true ? "-by-category" : "";
-  const fileName = `model-materials${suffix}-${fileStamp()}.csv`;
-  const filePath = path.join(directory, fileName);
-  fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(filePath, `\uFEFF${csv}`, "utf8");
-  return {
-    csv,
-    filePath,
-    fileName,
-    fileUri: pathToFileUri(filePath),
-  };
-}
-
-function fileStamp(): string {
-  const now = new Date();
-  const part = (value: number) => String(value).padStart(2, "0");
-  return [
-    now.getFullYear(),
-    part(now.getMonth() + 1),
-    part(now.getDate()),
-    "-",
-    part(now.getHours()),
-    part(now.getMinutes()),
-    part(now.getSeconds()),
-  ].join("");
-}
-
-function pathToFileUri(filePath: string): string {
-  const resolved = path.resolve(filePath).replace(/\\/g, "/");
-  return encodeURI(`file:///${resolved}`);
+  return writeCsv(toModelMaterialsCsv(materials), `model-materials${suffix}`, directory);
 }
