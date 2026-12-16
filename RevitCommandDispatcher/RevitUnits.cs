@@ -8,6 +8,12 @@ namespace RevitCommandDispatcher
         public static double ToMeters(double internalLength) =>
             UnitUtils.ConvertFromInternalUnits(internalLength, UnitTypeId.Meters);
 
+        public static double ToMillimeters(double internalLength) =>
+            UnitUtils.ConvertFromInternalUnits(internalLength, UnitTypeId.Millimeters);
+
+        public static double FromMillimeters(double millimeters) =>
+            UnitUtils.ConvertToInternalUnits(millimeters, UnitTypeId.Millimeters);
+
         public static double ToSquareMeters(double internalArea) =>
             UnitUtils.ConvertFromInternalUnits(internalArea, UnitTypeId.SquareMeters);
 

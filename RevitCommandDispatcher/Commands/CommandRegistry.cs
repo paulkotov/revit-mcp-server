@@ -106,6 +106,8 @@ namespace RevitCommandDispatcher.Commands
             Register(new Builtin.GetProjectInfoCommand());
             Register(new Builtin.GetModelMaterialsCommand());
             Register(new Builtin.GetMaterialTakeoffCommand());
+            Register(new Builtin.FindRebarClashesCommand());
+            Register(new Builtin.SelectElementsCommand());
         }
 
         private static IRevitCommand InstantiatePlugin(CommandRegistryEntry entry, string commandsDir)
